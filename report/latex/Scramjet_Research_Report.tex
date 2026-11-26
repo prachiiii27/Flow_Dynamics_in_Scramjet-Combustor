@@ -1,0 +1,418 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.1cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\setstretch{1.07}
+\setlist{itemsep=1pt,topsep=3pt}
+\graphicspath{{figs/}}
+\captionsetup{font=small,labelfont=bf,skip=3pt}
+\captionsetup[sub]{font=footnotesize,skip=1pt}
+\titleformat{\section}{\large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{10pt}{4pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+\setlength{\textfloatsep}{8pt}
+\setlength{\intextsep}{8pt}
+
+\newcommand{\HH}{H\textsubscript{2}}
+\newcommand{\OO}{O\textsubscript{2}}
+\newcommand{\NN}{N\textsubscript{2}}
+\newcommand{\HHO}{H\textsubscript{2}O}
+\newcommand{\COO}{CO\textsubscript{2}}
+\newcommand{\CC}{C\textsubscript{2}H\textsubscript{4}}
+% half-width panel
+\newcommand{\cg}[2]{\begin{subfigure}[t]{0.495\textwidth}\centering\includegraphics[width=\textwidth]{#1}\caption{#2}\end{subfigure}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+
+%-------------------------------------------------- Title
+\begin{titlepage}
+\centering
+\vspace*{2.5cm}
+{\LARGE\bfseries Numerical Investigation of Flow Dynamics\\[4pt] in a Scramjet Combustor\par}
+\vspace{0.8cm}
+{\large Hydrogen validation and ethylene combustion in the DLR strut-injector combustor\par}
+\vspace{2cm}
+{\large Research Report\par}
+\vspace{1.5cm}
+{\large\bfseries Prachi Jindal\par}
+{Roll No.\ 24110264\par}
+\vspace{1cm}
+{Supervisors: Dr.\ Ambe Verma and Prof.\ Vinod Narayanan\par}
+\vfill
+\includegraphics[width=3.4cm]{iitgn_logo.png}\par
+\vspace{0.6cm}
+{Department of Mechanical Engineering\\Indian Institute of Technology Gandhinagar\par}
+\vspace{0.5cm}
+{November 2026\par}
+\end{titlepage}
+
+%-------------------------------------------------- Abstract
+\begin{abstract}
+\noindent This report describes the computational study I carried out on the DLR strut-injector scramjet combustor using ANSYS Fluent 2024 R2. I first checked the solver on an air-only case and then validated the model against the published DLR hydrogen experiments, both without and with combustion. The validated set-up was then used to inject ethylene (\CC{}) through the same strut. Non-reacting \CC{} mixed to stoichiometric within 30~mm of the strut base and hardly changed the shock pattern. Getting \CC{} to burn was the hardest part of the project: in three attempts with pure ethylene no stable flame formed, even after raising the air stagnation temperature to 1500~K. A flame was held only when part of the fuel was replaced by a hydrogen pilot (10\,\% by mass worked once but the case files were lost; the final, stable case uses 20\,\%). With this pilot, the flame anchored at the strut base and burned to the exit, raising the mean lower-wall pressure by 27\,\%. A performance analysis showed that the fuel is fully mixed within 33~mm of the strut base, that combustion increases the exit total-pressure loss from 14.6\,\% to 16.0\,\%, and that about 95\,\% of the heat release occurs in non-premixed (diffusion) mode according to the Takeno flame index.
+\end{abstract}
+
+{\small\tableofcontents}
+\newpage
+
+%-------------------------------------------------- 1
+\section{Introduction}
+A scramjet (supersonic combustion ramjet) is an air-breathing engine meant for hypersonic flight, roughly above Mach~5. It has no compressor or turbine: the forward speed of the vehicle compresses the incoming air, and, unlike a ramjet, the air is not slowed down to subsonic speed, so the flow in the combustor stays supersonic. This keeps static temperatures and pressure losses manageable, but it creates the central difficulty of scramjet design: in the combustor I studied, air travels the 231~mm from the strut base to the exit in roughly 0.3~ms. Within that time, fuel has to be injected, mixed with air at the molecular level, ignited and burned.
+
+One common way to inject fuel is from a strut placed in the middle of the flow. The strut's flat base creates a wake with a low-speed recirculation zone, and the two shear layers that bound this wake mix fuel with air. The recirculation zone also holds hot gas for a longer time, which helps to anchor the flame. The DLR (German Aerospace Center) strut combustor is a well-known example of this concept, with detailed hydrogen experiments available for comparison \cite{waidmann1995,oevermann2000}.
+
+Hydrogen burns very quickly, but it has a low density and must be stored in large cryogenic tanks. Hydrocarbon fuels are denser and easier to handle. Ethylene (\CC{}) is widely used in scramjet research as a representative hydrocarbon, partly because it is a major product when heavier jet fuels are thermally cracked. Its main drawback is a much longer ignition delay than hydrogen. This made me ask a simple question: can the short wake behind a strut injector hold an ethylene flame at all?
+
+\textbf{Objectives.} The work was organised into three tasks agreed with my supervisors: (1)~build a CFD model of the DLR combustor and validate it for non-reacting and reacting hydrogen; (2)~simulate non-reacting and reacting ethylene in the same geometry; (3)~analyse the ethylene performance: mixing efficiency, total-pressure loss, heat release and flame regime (Takeno flame index).
+
+%-------------------------------------------------- 2
+\section{Background and literature}
+\textbf{DLR strut combustor.} Waidmann et al.\ \cite{waidmann1995} tested a hydrogen-fuelled model scramjet at DLR Lampoldshausen. Air enters at Mach~2 through a channel 50~mm high and 40~mm wide, and hydrogen is injected sonically through 15 holes of 1~mm diameter in the base of a wedge-shaped strut. Wall pressures, LDV velocities, CARS temperatures and shadowgraphs were measured. Oevermann \cite{oevermann2000} later simulated the same configuration with a 2-D RANS solver and a flamelet model; his paper provides the experimental data I used for validation and a numerical reference.
+
+\textbf{Passive struts.} Nair, Suryan and Narayanan \cite{nair2023} studied how passive struts placed downstream of the injector change the vortical structures and mixing. Their baseline (without passive struts) is the geometry I used, and their air-only results served as a check on my shock pattern.
+
+\textbf{Ethylene combustion.} Yokev et al.\ \cite{yokev2021} burned ethylene at Mach~2.2 and a stagnation temperature of about 1570~K. Their flame was held only with a cavity flameholder, and combustion raised the wall pressure from about 0.8~bar to 1.3--1.7~bar. Their geometry is different, so I used it as qualitative support only.
+
+\textbf{Chemistry and flame diagnostics.} For ethylene I used the two-step global mechanism of Westbrook and Dryer \cite{westbrook1981}, and to identify the combustion mode I used the flame index of Yamashita, Shimada and Takeno \cite{takeno1996}.
+
+%-------------------------------------------------- 3
+\section{Methodology}
+
+\subsection{Workflow, geometry and mesh}
+I first digitised the experimental data from Oevermann's figures (122 points of lower-wall pressure, axial velocity and temperature), built the 2-D geometry and mesh in ANSYS Workbench, and then ran, in order: an air-only check, non-reacting and reacting \HH{} (Task~1), non-reacting and reacting \CC{} (Task~2), and the performance analysis (Task~3). All simulations used ANSYS Fluent 2024 R2; comparison plots and the flame-index cross-check were made in Python.
+
+The domain (Fig.~\ref{fig:geom}) runs from $x=-42$~mm to $x=298$~mm and is 50~mm high, with the origin on the lower wall. The top wall diverges by 3$^\circ$ from $x=58$~mm, which gives the heated gas room to expand. The strut is a 32~mm long wedge with a 12$^\circ$ included angle, its tip at $(35, 25)$~mm and its base at $x=67$~mm; fuel enters through a 1~mm slot at the centre of the base. The quad-dominant mesh has 42,456 cells, a global size of 0.8~mm refined to 0.2~mm on the strut, and 15 inflation layers on the walls with a first-cell height of 0.01~mm (minimum orthogonal quality 0.644). The same mesh was used for every case.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{geometry.png}
+\caption{Computational domain of the DLR combustor (baseline geometry without passive struts).}
+\label{fig:geom}
+\end{figure}
+
+\subsection{Governing equations and models}
+The flow was modelled as steady, planar 2-D and compressible, solving the Favre-averaged Navier--Stokes equations with species transport:
+\begin{align}
+&\frac{\partial(\bar\rho\tilde u_j)}{\partial x_j}=0,\qquad
+\frac{\partial(\bar\rho\tilde u_i\tilde u_j+\bar p\,\delta_{ij})}{\partial x_j}=\frac{\partial(\bar\tau_{ij}+\tau^{t}_{ij})}{\partial x_j},\\
+&\frac{\partial[(\bar\rho\tilde E+\bar p)\tilde u_j]}{\partial x_j}=\frac{\partial}{\partial x_j}\left[(\lambda+\lambda_t)\frac{\partial\tilde T}{\partial x_j}+\tilde u_i\bar\tau_{ij}\right]+\bar S_h,\\
+&\frac{\partial(\bar\rho\tilde u_j\tilde Y_k)}{\partial x_j}=\frac{\partial}{\partial x_j}\left[\left(\bar\rho D_k+\frac{\mu_t}{Sc_t}\right)\frac{\partial\tilde Y_k}{\partial x_j}\right]+\bar{\dot\omega}_k,
+\end{align}
+closed by the ideal-gas law $\bar p=\bar\rho R_u\tilde T\sum_k \tilde Y_k/W_k$. Turbulence was modelled with Menter's SST $k$--$\omega$ model \cite{menter1994}, which uses $k$--$\omega$ near walls and blends into $k$--$\varepsilon$ in the free stream; it is a common choice for supersonic flows with separation and shear layers.
+
+Reaction rates follow the Arrhenius law $k=A\exp(-E_a/R_uT)$ (Table~\ref{tab:chem}). For hydrogen I used a one-step global reaction with the finite-rate/eddy-dissipation model, in which each cell takes the slower of the chemical and mixing rates. For ethylene I used the two-step Westbrook--Dryer mechanism \cite{westbrook1981}; the CO intermediate later became a useful sign that the ethylene itself was reacting. In the pilot runs the hydrogen step was added as a third reaction. After Run~A the ethylene cases used the finite-rate/no-TCI model: with finite-rate/eddy-dissipation the mixing rate scales with the local product mass fraction, and this combination never ignited ethylene in my tests.
+
+\begin{table}[H]
+\centering\small
+\caption{Reaction mechanisms (Fluent units: kmol, m$^3$, J/kmol). Brackets: stoichiometric coefficient, rate exponent.}
+\label{tab:chem}
+\begin{tabularx}{\textwidth}{l L l l}
+\toprule
+Step & Reaction & $A$ & $E_a$ (J/kmol)\\
+\midrule
+R1 & \CC{} (1, 0.1) + \OO{} (2, 1.65) $\rightarrow$ 2 CO + 2 \HHO{} & $1.125\times10^{10}$ & $1.256\times10^{8}$\\
+R2 & CO (1, 1) + \OO{} (0.5, 0.25) + \HHO{} (1, 0.5) $\rightleftharpoons$ \COO{} + \HHO{} & $2.239\times10^{12}$ & $1.7\times10^{8}$\\
+R3 & \HH{} + $\tfrac12$ \OO{} $\rightarrow$ \HHO{} (\HH{} validation and pilot) & $9.87\times10^{8}$ & $3.1\times10^{7}$\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Boundary and initial conditions}
+For validation I copied the DLR experiment: Mach~2 vitiated air at 340~K and 1~bar, so that
+\[
+T_0=T\left(1+\tfrac{\gamma-1}{2}M^2\right)=340\times1.8=612~\text{K},\qquad
+p_0=p\left(1+\tfrac{\gamma-1}{2}M^2\right)^{\gamma/(\gamma-1)}=1.8^{3.5}=7.82~\text{bar}.
+\]
+For reacting ethylene I raised $T_0$ to 1500~K at the same Mach number and $p_0$ (static 833~K), because ethylene cannot self-ignite at 612~K and 1500~K is close to real flight enthalpies and to the conditions of Yokev et al.\ \cite{yokev2021}.
+
+The fuel enters at about 0.12~kg/s per metre of span. For hydrogen, 116~kg/m$^2$s is the sonic mass flux of the experimental holes applied over the full 1~mm slot; per metre of span this is about 3.4 times the experimental fuel flow (global $\phi\approx0.11$ instead of 0.03), a known side-effect of replacing round holes by a 2-D slot. For Run~E, with an air inflow of 23.83~kg/s per metre and a stoichiometric fuel--air ratio of 0.054 for the 80/20 \CC{}/\HH{} blend, $\phi=(0.122/23.83)/0.054\approx0.10$, a very lean mixture. Reacting cases were ignited with a hot patch behind the strut base; a flame that survives after the patch has convected away is self-sustaining. Table~\ref{tab:bc} lists the conditions.
+
+\begin{table}[H]
+\centering\small
+\caption{Boundary and initial conditions.}
+\label{tab:bc}
+\begin{tabularx}{\textwidth}{l L L L}
+\toprule
+Boundary & \HH{} validation & \CC{} non-reacting & \CC{} reacting (Run E)\\
+\midrule
+Air inlet & Pressure inlet: Mach 2, 340 K, 1 bar ($T_0$ 612 K, $p_0$ 7.82 bar); $Y_{\mathrm{O_2}}$ 0.232, $Y_{\mathrm{H_2O}}$ 0.032 & Same as \HH{} & Pressure far-field: Mach 2, 833 K, 1 bar ($T_0$ 1500 K); $Y_{\mathrm{O_2}}$ 0.233, $Y_{\mathrm{N_2}}$ 0.767\\
+Fuel inlet & Sonic \HH{}, 116 kg/m$^2$s (0.116 kg/s per m), $T_0$ 300 K & \CC{}, 122 kg/m$^2$s (0.122 kg/s per m), $T_0$ 280 K & 0.122 kg/s per m; 80\,\% \CC{} + 20\,\% \HH{} by mass; $T_0$ 700 K\\
+Outlet / walls & \multicolumn{3}{l}{Pressure outlet 1 bar; no-slip adiabatic walls}\\
+Initialisation & \multicolumn{3}{l}{Whole domain from the air inlet}\\
+Ignition & Hot patch 2000 K & -- & Patch $x$ 67--150 mm, $y$ 18--32 mm: 2500 K, \HHO{} 0.1, \COO{} 0.05\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Solver settings}
+Table~\ref{tab:params} summarises the solver set-up. Each case was started first order and switched to second order once the flow had settled. Ethylene needed a lower Courant number and solution limits because of its stiffer chemistry. A case was taken as converged when the residuals were flat, monitored quantities were steady and the net mass imbalance was below 1\,\% of the inflow.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Solver settings.}
+\label{tab:params}
+\begin{tabularx}{\textwidth}{l L}
+\toprule
+Solver & Density-based, implicit, steady, 2-D planar; operating pressure 0 Pa; energy on; ideal-gas mixture\\
+Turbulence / species & SST $k$--$\omega$; species transport with volumetric reactions\\
+Chemistry & \HH{}: R3, finite-rate/eddy-dissipation ($A=4$, $B=0.5$); \CC{}: R1 + R2 (R2 reversible), finite-rate/no TCI; Run E: R1 + R2 + R3; 7 species with \NN{} last\\
+Numerics & AUSM flux, least-squares gradients; first then second order (\CC{} non-reacting: 2000 first-order iterations)\\
+Courant number & \HH{}: 1 $\rightarrow$ 3; \CC{}: 0.5 $\rightarrow$ 2\\
+Limits (\CC{}) & $T$ = 150--3000 K, $p\ge1000$ Pa\\
+Convergence & Flat residuals, steady monitors, mass imbalance $<1\,\%$ (\CC{} non-reacting 0.012\,\%; Run E 0.64\,\%, about 4400 iterations)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Post-processing}
+Wall pressure was extracted along the lower wall and compared with the digitised experiment using the mean absolute error $\frac{1}{N}\sum|p_{\mathrm{CFD}}-p_{\mathrm{exp}}|$. For the performance analysis I created vertical lines across the combustor at $x=80$, 100, 125, 150, 200, 250 and 290~mm and integrated over each line.
+
+\textbf{Mixing efficiency} is the fraction of the fuel flow that is mixed well enough to burn:
+\begin{equation}
+\eta_m(x)=\frac{\int\rho u\,Y_R\,dA}{\int\rho u\,Y_F\,dA},\qquad
+Y_R=\min\left(Y_F,\;Y_{st}\frac{1-Y_F}{1-Y_{st}}\right),
+\end{equation}
+where $Y_F$ is the \CC{} mass fraction. From \CC{} + 3\OO{} $\rightarrow$ 2\COO{} + 2\HHO{}, 28~g of fuel needs 96~g of \OO{}, or $96/0.232=414$~g of air, so $Y_{st}=28/442=0.0634$ (0.064 was used). Fluent has no \texttt{min} function, so I used $\min(a,b)=(a+b-|a-b|)/2$ in a custom field function. $\eta_m$ was evaluated on the non-reacting case, since in a reacting case burnt fuel would wrongly count as unmixed.
+
+\textbf{Total-pressure loss}, $\Pi(x)=1-\bar p_0(x)/\bar p_{0,\mathrm{inlet}}$, uses the mass-weighted average total pressure on each line.
+
+\textbf{Takeno flame index} distinguishes premixed from non-premixed burning:
+\begin{equation}
+FI=\frac{\nabla Y_F\cdot\nabla Y_{\mathrm{O_2}}}{|\nabla Y_F|\,|\nabla Y_{\mathrm{O_2}}|}.
+\end{equation}
+It is $+1$ where fuel and oxygen gradients point the same way (premixed) and $-1$ where they oppose (diffusion flame). I computed it in Fluent with a named expression using \texttt{gradient()} and \texttt{dot()}, showed it only where the heat of reaction exceeded 250~W (about 1\,\% of its maximum), and cross-checked it in Python on exported cell data.
+
+%-------------------------------------------------- 4
+\section{Results}
+
+\subsection{Air-only solver check}
+With air alone, an oblique shock forms at the strut tip, reflects from both walls, and an expansion fan forms at the strut base, followed by a slow wake (Fig.~\ref{fig:air}). Oblique-shock theory for Mach~2 over the 6$^\circ$ strut half-angle gives a shock angle of 35.2$^\circ$, so the shock should reach the lower wall at $x\approx70$~mm. The computed shock hits the wall at 66~mm, the same as the CFD of Nair et al.\ (65--66~mm). The peak of 1.95~bar is about 3\,\% above the inviscid value of 1.89~bar for the incident plus reflected shock ($1.39\times1.36$), which is reasonable because the theory ignores the boundary layer and the base expansion.
+
+\begin{figure}[H]
+\centering
+\cg{s_air_rho.png}{Density}\hfill\cg{s_air_mach.png}{Mach number}\\[3pt]
+\begin{subfigure}{0.72\textwidth}\centering\includegraphics[width=\textwidth]{air_wallp.png}\caption{Lower-wall pressure vs oblique-shock theory}\end{subfigure}
+\caption{Air-only flow: strut-tip shock, wall reflections and base wake.}
+\label{fig:air}
+\end{figure}
+
+\subsection{Validation: non-reacting hydrogen}
+With hydrogen injected but no combustion, the computed shock pattern matches the experimental shadowgraph (Fig.~\ref{fig:h2nr}). The peak lower-wall pressure is 1.95~bar at 87~mm against 1.94~bar at 85~mm in the experiment (0.5\,\% difference), and the expansion minimum is also captured. Over the 17 experimental points the mean absolute error is 0.27~bar, against 0.34~bar for the air-only case (Table~\ref{tab:h2nr}): the jet fills the base region, so the expansion is weaker and the reflected shock arrives earlier. The reflected-shock peak is still predicted later and lower than measured. Oevermann's 2-D simulation shows the same deviation, which is most likely a 3-D effect of the 15 round holes and the side walls. The light hydrogen stays in a thin jet along the centreline.
+
+\begin{table}[H]
+\centering\small
+\caption{Lower-wall pressure: experiment, non-reacting \HH{} and air-only CFD.}
+\label{tab:h2nr}
+\begin{tabularx}{\textwidth}{L L L L}
+\toprule
+Quantity & Experiment & \HH{} non-reacting CFD & Air-only CFD\\
+\midrule
+Peak behind tip shock & 1.94 bar at 85 mm & 1.95 bar at 87 mm & 1.95 bar at 87 mm\\
+Expansion minimum & 0.53 bar at 118 mm & 0.48 bar at 123 mm & 0.37 bar at 131 mm\\
+Reflected-shock peak & 1.65 bar at 134 mm & 1.30 bar at 156 mm & 1.40 bar at 155 mm\\
+Mean absolute error (17 points) & -- & 0.27 bar & 0.34 bar\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\cg{h2nr_shadow.png}{Experimental shadowgraph \cite{oevermann2000}}\hfill\cg{s_h2nr_rho.png}{Density}\\[3pt]
+\cg{s_h2nr_mach.png}{Mach number}\hfill\cg{s_h2nr_h2.png}{\HH{} mass fraction}\\[3pt]
+\begin{subfigure}{0.72\textwidth}\centering\includegraphics[width=\textwidth]{h2nr_wallp.png}\caption{Lower-wall pressure}\end{subfigure}
+\caption{Non-reacting hydrogen: experiment and present CFD.}
+\label{fig:h2nr}
+\end{figure}
+
+\subsection{Validation: reacting hydrogen}
+With combustion, the flame anchored at the strut base in both shear layers, as in the experiment (Fig.~\ref{fig:h2r}). The burning core is subsonic (Mach 0.2--0.9) inside the supersonic outer flow, and the base expansions and recompression shocks largely disappear. The velocity profiles have the right shape, although the centreline minimum is deeper than measured (Fig.~\ref{fig:h2r2}). The temperature profiles have the correct twin-peak structure and width, but the peak temperature is 500--800~K too high, mainly because the one-step chemistry has no dissociation; Oevermann reported the same trend. Combustion raised the peak wall pressure to 2.72~bar while the pressure upstream of the strut stayed unchanged, so the combustor did not unstart. The maximum \HHO{} mass fraction of 0.272 is close to complete stoichiometric burning in this vitiated air (about 0.29: $9\times0.0284$ formed plus 0.031 already present). Table~\ref{tab:h2r} summarises the comparison.
+
+\begin{table}[H]
+\centering\small
+\caption{Reacting hydrogen: comparison with the experiment \cite{waidmann1995,oevermann2000}.}
+\label{tab:h2r}
+\begin{tabularx}{\textwidth}{L L L l}
+\toprule
+Quantity & Experiment & Present CFD & Verdict\\
+\midrule
+Flame anchoring & Strut base, both shear layers & Strut base, both shear layers & Match\\
+Combustion-zone Mach & $\approx$0.4, subsonic core & 0.2--0.9 core & Match\\
+Centreline $u$ minimum & 129 m/s at 108 mm & 50 m/s at 99 mm & Shape right, deeper\\
+$u$ far downstream & $\approx$600 m/s & $\approx$800 m/s & Too fast (as Oevermann)\\
+$T$ profile, $x=78$ mm & Twin peaks, max $\approx$970 K & Twin peaks, max 1820 K & Shape right, too hot\\
+$T$ profile, $x=233$ mm & Max $\approx$1400 K, 18 mm wide & Max 2120 K, 18 mm wide & Width right, too hot\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\cg{h2r_shadow.png}{Experimental shadowgraph \cite{oevermann2000}}\hfill\cg{s_h2r_ign.png}{Temperature during ignition by the 2000 K patch}\\[3pt]
+\cg{s_h2r_T.png}{Temperature, converged}\hfill\cg{s_h2r_mach.png}{Mach number}\\[3pt]
+\cg{s_h2r_h2o.png}{\HHO{} mass fraction}\\[3pt]
+\begin{subfigure}{0.72\textwidth}\centering\includegraphics[width=\textwidth]{h2r_wallp.png}\caption{Lower-wall pressure, reacting vs air-only}\end{subfigure}
+\caption{Reacting hydrogen: experiment and present CFD.}
+\label{fig:h2r}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[t]{0.5\textwidth}\centering\includegraphics[width=\textwidth]{h2r_uprof.png}\caption{Axial velocity: centreline and $x=78$, 125, 207 mm}\end{subfigure}\hfill
+\begin{subfigure}[t]{0.48\textwidth}\centering\includegraphics[width=\textwidth]{h2r_Tprof.png}\caption{Temperature at $x=78$, 125, 233 mm}\end{subfigure}
+\caption{Reacting hydrogen: comparison with the LDV velocity and CARS temperature measurements.}
+\label{fig:h2r2}
+\end{figure}
+
+\subsection{Non-reacting ethylene}
+I then replaced hydrogen with ethylene without changing the geometry or mesh. The fuel plume follows the strut wake (Fig.~\ref{fig:c2nr}) and reaches the stoichiometric mass fraction ($Y=0.0635$) at $x=97.3$~mm, i.e.\ 30~mm or about 4.5 base heights behind the strut base. Injection barely changes the shock pattern: the wall pressure differs from the air-only case by only 0.8\,\% on average, with the same 1.95~bar peak at 87~mm and 0.37~bar minimum at 131~mm. The fuel fills the wake slightly, raising the minimum density from 0.10 to 0.18~kg/m$^3$ and lowering the maximum Mach number from 2.96 to 2.62. The case converged with a mass imbalance of only 0.012\,\% of the fuel flow.
+
+\begin{figure}[H]
+\centering
+\cg{s_c2nr_rho.png}{Density}\hfill\cg{s_c2nr_mach.png}{Mach number}\\[3pt]
+\cg{s_c2nr_yf.png}{\CC{} mass fraction (scale 0--0.1)}\\[3pt]
+\begin{subfigure}{0.72\textwidth}\centering\includegraphics[width=\textwidth]{c2nr_wallp.png}\caption{Lower-wall pressure vs air-only and theory}\end{subfigure}
+\caption{Non-reacting ethylene.}
+\label{fig:c2nr}
+\end{figure}
+
+\subsection{Reacting ethylene}
+\label{sec:runs}
+Getting ethylene to burn took several attempts (Table~\ref{tab:runs}). At the DLR inflow ($T_0=612$~K) no flame formed and the lower passage choked. At $T_0=1500$~K the hot patch lit the mixture briefly, but the flame was washed downstream and the wall pressure returned to the non-reacting values. With hotter fuel and a larger patch, the maximum temperature after 2000 iterations was only 1470~K, the stagnation temperature recovered in the wake, not a flame. Ethylene's long ignition delay compared with the short residence time in the strut wake explains these blow-outs; Yokev et al.\ \cite{yokev2021} likewise needed a cavity to hold an ethylene flame.
+
+\begin{table}[H]
+\centering\small
+\caption{Reacting ethylene runs.}
+\label{tab:runs}
+\begin{tabularx}{\textwidth}{c L L}
+\toprule
+Run & Change & Result\\
+\midrule
+A & DLR air ($T_0$ 612 K), finite-rate/eddy-dissipation & No flame; lower passage unstarted\\
+B & Air $T_0$ 1500 K & Lit briefly, then blew out\\
+C & Fuel $T_0$ 700 K, finite-rate/no TCI, 2500 K patch & No flame (max 1470 K)\\
+D & 10\,\% \HH{} pilot & Flame held; files lost in a Fluent crash\\
+E & 20\,\% \HH{} pilot & Stable flame from strut base to exit\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Run E.} With 20\,\% hydrogen by mass in the fuel, the flame anchored right behind the strut base and burned along the whole combustor (Fig.~\ref{fig:runE}). The burning wake is subsonic inside the supersonic outer flow, and the products \COO{} (maximum mass fraction 0.129) and \HHO{} (0.163) fill the wake to the exit. CO reaches 0.0073 in the shear layers just behind the strut and then disappears; since CO can only come from R1, the ethylene itself is burning, not only the pilot. Both fuels are consumed within about the first third of the combustor. Temperatures reach the 3000~K limit, an over-prediction expected from global chemistry.
+
+\begin{figure}[H]
+\centering
+\cg{s_e_T.png}{Static temperature}\hfill\cg{s_e_mach.png}{Mach number}\\[3pt]
+\cg{s_e_p.png}{Static pressure}\hfill\cg{s_e_co.png}{CO mass fraction}\\[3pt]
+\cg{s_e_co2.png}{\COO{} mass fraction}\hfill\cg{s_e_h2o.png}{\HHO{} mass fraction}\\[3pt]
+\cg{s_e_c2h4.png}{\CC{} mass fraction}\hfill\cg{s_e_h2.png}{\HH{} mass fraction}
+\caption{Reacting ethylene with a 20\,\% \HH{} pilot (Run E).}
+\label{fig:runE}
+\end{figure}
+
+Combustion has a clear effect on the wall pressure (Fig.~\ref{fig:ewp}a). The first shock peak is unchanged at about 1.92~bar, but a second peak of 1.84~bar appears at 114~mm due to heat release, and the mean lower-wall pressure between 60 and 290~mm rises by 27\,\%, from 1.06 to 1.35~bar. The non-reacting case and Run~B (same inflow as Run~E, no flame) give almost identical wall pressures, because the shock pattern depends on Mach number and pressure, not on air temperature; the rise therefore comes from combustion alone. Along the centreline (Fig.~\ref{fig:ewp}b) the burning wake stays below 200~m/s up to 100~mm (520~m/s without combustion), then the hot gas accelerates to 1131~m/s at the exit, 47\,\% faster than without combustion, with an exit temperature of 2134~K.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[t]{0.49\textwidth}\centering\includegraphics[width=\textwidth]{e_wallp.png}\caption{Lower-wall pressure}\end{subfigure}\hfill
+\begin{subfigure}[t]{0.49\textwidth}\centering\includegraphics[width=\textwidth]{e_centre.png}\caption{Centreline temperature and velocity}\end{subfigure}
+\caption{Non-reacting \CC{}, Run B (no flame) and Run E (reacting).}
+\label{fig:ewp}
+\end{figure}
+
+\subsection{Performance analysis}
+Mixing efficiency (Table~\ref{tab:perf}, Fig.~\ref{fig:perf}) is 61.9\,\% at 80~mm (13~mm behind the strut base) and 100\,\% from the 100~mm line onwards, i.e.\ within 33~mm of the base, consistent with the stoichiometric length and the very lean mixture. Total-pressure loss grows along the combustor mainly because of the shock system; up to 200~mm the reacting and non-reacting values are within one percentage point, and at the exit combustion adds 1.4 points (16.0\,\% against 14.6\,\%). The inlet total pressure was 782\,000~Pa for the non-reacting case and the computed 784\,556~Pa for Run~E. As a check, the \CC{} flow through every line in the non-reacting case was 0.121--0.122~kg/s, equal to the injected flow.
+
+\begin{table}[H]
+\centering\small
+\begin{minipage}[c]{0.45\textwidth}
+\centering
+\captionof{table}{Mixing efficiency (non-reacting) and total-pressure loss.}
+\label{tab:perf}
+\begin{tabular}{cccc}
+\toprule
+$x$ (mm) & $\eta_m$ (\%) & $\Pi_{\mathrm{NR}}$ (\%) & $\Pi_{\mathrm{E}}$ (\%)\\
+\midrule
+80 & 61.9 & 5.1 & 5.4\\
+100 & 100 & 7.9 & 7.2\\
+125 & 100 & 9.7 & 9.3\\
+150 & 100 & 11.5 & 10.8\\
+200 & 100 & 13.1 & 13.0\\
+250 & 100 & 14.0 & 14.8\\
+290 & 100 & 14.6 & 16.0\\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.53\textwidth}
+\centering
+\includegraphics[width=\textwidth]{perf.png}
+\captionof{figure}{Mixing efficiency and total-pressure loss.}
+\label{fig:perf}
+\end{minipage}
+\end{table}
+
+The heat of reaction (Fig.~\ref{fig:flame}a) is strongest in the two shear layers just behind the strut, with a maximum of $2.56\times10^4$~W. The Takeno flame index (Fig.~\ref{fig:flame}b) shows that the inner, fuel-side part of each shear layer burns in non-premixed mode ($FI=-1$), while a thin premixed strip ($FI=+1$) lines the air side, where fuel has already mixed into the air ahead of the flame. Weighted by heat release, about 95\,\% of the heat is released in non-premixed mode; using hydrogen as the fuel species gave the same picture.
+
+\begin{figure}[H]
+\centering
+\cg{s_hrr.png}{Heat of reaction}\hfill\cg{s_fi.png}{Takeno flame index (0 where heat release $<250$ W)}
+\caption{Flame structure in Run E.}
+\label{fig:flame}
+\end{figure}
+
+%-------------------------------------------------- 5
+\section{Discussion}
+The validation showed that the model captures the gas dynamics of this combustor: the shock positions, the peak wall pressure and the flame anchoring agree with the experiment. Its weakest point is temperature, which comes from the simplified chemistry rather than from the flow solution.
+
+The most important finding for ethylene is that the strut wake on its own cannot hold the flame; the hydrogen pilot was needed. Once lit, however, the ethylene clearly burned, as shown by the CO formed and consumed behind the strut. Mixing is not the limiting factor, since the fuel is fully mixed within 33~mm of the strut base. The problem is ignition: the residence time in the short wake is smaller than the ethylene ignition delay. The Takeno index adds that most of the heat is released where fuel and air meet in the shear layers, so the flame behaves mainly as a diffusion flame. Increasing the residence time, for example with a cavity, should therefore be more effective than improving mixing further.
+
+Mixing efficiency was reported for the non-reacting case only. In the reacting case fuel is consumed, so the definition of $\eta_m$ no longer applies, and heat release also changes the density and the shear layers.
+
+%-------------------------------------------------- 6
+\section{Limitations}
+\begin{itemize}
+\item The model is 2-D and planar, so side-wall and spanwise effects are missing; this is the likely cause of the late reflected shock, and the 2-D slot carries more hydrogen than the experiment.
+\item Global chemistry without dissociation over-predicts peak temperature (by 500--800~K in the \HH{} validation), and Run~E reached the 3000~K limit.
+\item In the reacting ethylene case, 20\,\% of the fuel mass is hydrogen, so this is not pure-ethylene combustion.
+\item No grid-independence study has been done yet, and the ethylene results have no direct experimental data in this geometry.
+\end{itemize}
+
+%-------------------------------------------------- 7
+\section{Conclusions and future work}
+\begin{enumerate}
+\item The 2-D RANS model with SST $k$--$\omega$ reproduces the DLR hydrogen shock pattern and flame anchoring. The peak wall pressure is within 0.5\,\% of the experiment, and the mean absolute error over 17 points is 0.27~bar.
+\item Non-reacting ethylene reaches stoichiometric mixture 30~mm behind the strut base and leaves the shock structure practically unchanged.
+\item In the strut-only geometry, pure ethylene did not hold a flame in any attempt, even with air at $T_0=1500$~K and fuel at 700~K. A hydrogen pilot was needed (10\,\% held a flame in Run~D, whose files were lost; the reported Run~E uses 20\,\%).
+\item With the pilot, combustion raises the mean wall pressure by 27\,\% and the exit total-pressure loss from 14.6\,\% to 16.0\,\%.
+\item Ethylene is fully mixed within 33~mm of the strut base, and about 95\,\% of the heat release is non-premixed.
+\end{enumerate}
+
+\noindent For future work, I will first try ethylene with a one-step global reaction (\CC{} + 3\OO{} $\rightarrow$ 2\COO{} + 2\HHO{}, Westbrook--Dryer single-step form \cite{westbrook1981}). A single step releases all the heat at once, without the CO intermediate, so it may ignite pure ethylene without the hydrogen pilot, and comparing it with the two-step results will show how sensitive the flame is to the chemistry model. I also plan a grid-independence study on coarse, medium and fine meshes, a cavity flameholder in place of the hydrogen pilot, and eventually 3-D or LES simulations.
+
+\section*{Acknowledgements}
+I thank Dr.\ Ambe Verma and Prof.\ Vinod Narayanan for their guidance throughout this project, and the Department of Mechanical Engineering, IIT Gandhinagar, for the computing resources.
+
+%-------------------------------------------------- References
+{\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{1pt}
+\bibitem{waidmann1995} W.~Waidmann, F.~Alff, M.~B\"ohm, U.~Brummund, W.~Clauss, M.~Oschwald, ``Supersonic combustion of hydrogen/air in a scramjet combustion chamber,'' \emph{Space Technology}, 15(6), 421--429, 1995.
+\bibitem{oevermann2000} M.~Oevermann, ``Numerical investigation of turbulent hydrogen combustion in a SCRAMJET using flamelet modeling,'' \emph{Aerospace Science and Technology}, 4, 463--480, 2000.
+\bibitem{nair2023} P.~P.~Nair, A.~Suryan, V.~Narayanan, ``Effect of passive strut angle on the vortical structures and mixing characteristics of scramjet combustor,'' 2023.
+\bibitem{yokev2021} Yokev et al., ``Impact of fuel injection distribution on flame holding in a cavity-stabilized scramjet,'' \emph{Journal of Propulsion and Power}, 2021, doi:10.2514/1.B38093.
+\bibitem{westbrook1981} C.~K.~Westbrook, F.~L.~Dryer, ``Simplified reaction mechanisms for the oxidation of hydrocarbon fuels in flames,'' \emph{Combustion Science and Technology}, 27, 31--43, 1981.
+\bibitem{takeno1996} H.~Yamashita, M.~Shimada, T.~Takeno, ``A numerical study on flame stability at the transition point of jet diffusion flames,'' \emph{Proceedings of the Combustion Institute}, 26, 27--34, 1996.
+\bibitem{menter1994} F.~R.~Menter, ``Two-equation eddy-viscosity turbulence models for engineering applications,'' \emph{AIAA Journal}, 32(8), 1598--1605, 1994.
+\end{thebibliography}}
+
+\end{document}

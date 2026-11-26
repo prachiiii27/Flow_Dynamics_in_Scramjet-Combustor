@@ -1,0 +1,21 @@
+# Fluent case/data files (too large for GitHub)
+*.cas
+*.dat
+*.cas.h5
+*.dat.h5
+*.trn
+*.bak
+# Workbench project folders
+*_files/
+*.wbpj
+# LaTeX build files
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+# Python
+__pycache__/
+figures/generated/
