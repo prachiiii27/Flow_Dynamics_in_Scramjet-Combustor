@@ -7,7 +7,6 @@ Supervisors: Dr. Ambe Verma and Prof. Vinod Narayanan
 
 📄 [Final report (PDF)](report/Scramjet_Research_Report.pdf) · 🖼️ [Poster (PDF)](poster/Scramjet_Poster.pdf)
 
-![Run E static temperature](figures/readme/c_e_T.png)
 
 ---
 
@@ -112,9 +111,6 @@ The Fluent case and data files are not included because of their size.
 
 Positions are in metres in the report's coordinate system (origin on the lower wall, inlet at x = −0.042 m, strut base at x = 0.067 m); pressures are in Pa.
 
-## Poster
-
-<p align="center"><img src="figures/readme/poster_preview.png" width="60%" alt="Poster preview"></p>
 
 ## Future work
 
