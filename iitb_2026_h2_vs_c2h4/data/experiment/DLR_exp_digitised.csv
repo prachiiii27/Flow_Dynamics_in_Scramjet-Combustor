@@ -1,0 +1,123 @@
+case,quantity,station,x_mm,value,y_mm
+H2 non-reacting,wall p lower (bar),lower wall,85.2,1.94,
+H2 non-reacting,wall p lower (bar),lower wall,90.6,1.457,
+H2 non-reacting,wall p lower (bar),lower wall,96.0,1.11,
+H2 non-reacting,wall p lower (bar),lower wall,102.6,0.84,
+H2 non-reacting,wall p lower (bar),lower wall,110.5,0.62,
+H2 non-reacting,wall p lower (bar),lower wall,118.5,0.53,
+H2 non-reacting,wall p lower (bar),lower wall,122.3,0.84,
+H2 non-reacting,wall p lower (bar),lower wall,124.5,1.147,
+H2 non-reacting,wall p lower (bar),lower wall,129.6,1.427,
+H2 non-reacting,wall p lower (bar),lower wall,134.0,1.647,
+H2 non-reacting,wall p lower (bar),lower wall,141.9,1.523,
+H2 non-reacting,wall p lower (bar),lower wall,146.4,1.387,
+H2 non-reacting,wall p lower (bar),lower wall,154.0,1.283,
+H2 non-reacting,wall p lower (bar),lower wall,160.6,1.183,
+H2 non-reacting,wall p lower (bar),lower wall,167.3,1.09,
+H2 non-reacting,wall p lower (bar),lower wall,174.9,1.02,
+H2 non-reacting,wall p lower (bar),lower wall,184.1,0.877,
+H2 reacting,u (m/s),y=25 mm,72.6,460.0,
+H2 reacting,u (m/s),y=25 mm,76.8,410.0,
+H2 reacting,u (m/s),y=25 mm,82.5,271.0,
+H2 reacting,u (m/s),y=25 mm,87.3,187.0,
+H2 reacting,u (m/s),y=25 mm,97.0,168.0,
+H2 reacting,u (m/s),y=25 mm,102.0,150.0,
+H2 reacting,u (m/s),y=25 mm,108.0,129.0,
+H2 reacting,u (m/s),y=25 mm,117.0,150.0,
+H2 reacting,u (m/s),y=25 mm,122.4,184.0,
+H2 reacting,u (m/s),y=25 mm,126.4,247.0,
+H2 reacting,u (m/s),y=25 mm,131.0,302.0,
+H2 reacting,u (m/s),y=25 mm,137.0,373.0,
+H2 reacting,u (m/s),y=25 mm,141.0,439.0,
+H2 reacting,u (m/s),y=25 mm,145.6,489.0,
+H2 reacting,u (m/s),y=25 mm,151.0,536.0,
+H2 reacting,u (m/s),y=25 mm,156.0,557.0,
+H2 reacting,u (m/s),y=25 mm,166.0,613.0,
+H2 reacting,u (m/s),y=25 mm,176.0,597.0,
+H2 reacting,u (m/s),y=25 mm,186.6,597.0,
+H2 reacting,u (m/s),y=25 mm,194.7,607.0,
+H2 reacting,u (m/s),x=78 mm,,644.0,42.4
+H2 reacting,u (m/s),x=78 mm,,662.0,40.0
+H2 reacting,u (m/s),x=78 mm,,662.0,37.5
+H2 reacting,u (m/s),x=78 mm,,673.0,34.9
+H2 reacting,u (m/s),x=78 mm,,691.0,33.0
+H2 reacting,u (m/s),x=78 mm,,691.0,30.8
+H2 reacting,u (m/s),x=78 mm,,688.0,28.9
+H2 reacting,u (m/s),x=78 mm,,360.0,26.9
+H2 reacting,u (m/s),x=78 mm,,218.0,26.0
+H2 reacting,u (m/s),x=78 mm,,218.0,24.9
+H2 reacting,u (m/s),x=78 mm,,336.0,23.8
+H2 reacting,u (m/s),x=78 mm,,348.0,23.0
+H2 reacting,u (m/s),x=78 mm,,221.0,21.0
+H2 reacting,u (m/s),x=78 mm,,682.0,12.4
+H2 reacting,u (m/s),x=78 mm,,692.0,9.9
+H2 reacting,u (m/s),x=78 mm,,686.0,7.4
+H2 reacting,u (m/s),x=125 mm,,649.0,42.5
+H2 reacting,u (m/s),x=125 mm,,642.0,40.0
+H2 reacting,u (m/s),x=125 mm,,640.0,37.5
+H2 reacting,u (m/s),x=125 mm,,652.0,35.0
+H2 reacting,u (m/s),x=125 mm,,649.0,33.1
+H2 reacting,u (m/s),x=125 mm,,560.0,31.1
+H2 reacting,u (m/s),x=125 mm,,373.0,29.0
+H2 reacting,u (m/s),x=125 mm,,270.0,27.1
+H2 reacting,u (m/s),x=125 mm,,244.0,26.1
+H2 reacting,u (m/s),x=125 mm,,227.0,25.1
+H2 reacting,u (m/s),x=125 mm,,220.0,24.1
+H2 reacting,u (m/s),x=125 mm,,218.0,23.1
+H2 reacting,u (m/s),x=125 mm,,411.0,21.1
+H2 reacting,u (m/s),x=125 mm,,643.0,19.0
+H2 reacting,u (m/s),x=125 mm,,661.0,16.9
+H2 reacting,u (m/s),x=125 mm,,660.0,15.0
+H2 reacting,u (m/s),x=125 mm,,661.0,12.5
+H2 reacting,u (m/s),x=125 mm,,675.0,10.0
+H2 reacting,u (m/s),x=125 mm,,679.0,7.6
+H2 reacting,u (m/s),x=207 mm,,671.0,44.6
+H2 reacting,u (m/s),x=207 mm,,677.0,42.3
+H2 reacting,u (m/s),x=207 mm,,677.0,39.9
+H2 reacting,u (m/s),x=207 mm,,682.0,37.2
+H2 reacting,u (m/s),x=207 mm,,669.0,35.2
+H2 reacting,u (m/s),x=207 mm,,645.0,33.2
+H2 reacting,u (m/s),x=207 mm,,634.0,31.1
+H2 reacting,u (m/s),x=207 mm,,634.0,29.3
+H2 reacting,u (m/s),x=207 mm,,634.0,28.3
+H2 reacting,u (m/s),x=207 mm,,638.0,27.2
+H2 reacting,u (m/s),x=207 mm,,651.0,26.2
+H2 reacting,u (m/s),x=207 mm,,660.0,25.2
+H2 reacting,u (m/s),x=207 mm,,680.0,23.2
+H2 reacting,u (m/s),x=207 mm,,688.0,21.2
+H2 reacting,u (m/s),x=207 mm,,688.0,19.0
+H2 reacting,u (m/s),x=207 mm,,693.0,17.1
+H2 reacting,u (m/s),x=207 mm,,689.0,14.6
+H2 reacting,u (m/s),x=207 mm,,685.0,12.1
+H2 reacting,u (m/s),x=207 mm,,672.0,9.6
+H2 reacting,T (K),x=78 mm,,337.0,31.0
+H2 reacting,T (K),x=78 mm,,319.0,19.8
+H2 reacting,T (K),x=78 mm,,712.0,27.2
+H2 reacting,T (K),x=78 mm,,712.0,25.5
+H2 reacting,T (K),x=78 mm,,712.0,23.5
+H2 reacting,T (K),x=78 mm,,975.0,29.2
+H2 reacting,T (K),x=78 mm,,969.0,21.5
+H2 reacting,T (K),x=125 mm,,352.0,33.1
+H2 reacting,T (K),x=125 mm,,370.0,32.2
+H2 reacting,T (K),x=125 mm,,491.0,31.3
+H2 reacting,T (K),x=125 mm,,673.0,30.2
+H2 reacting,T (K),x=125 mm,,352.0,19.8
+H2 reacting,T (K),x=125 mm,,376.0,20.8
+H2 reacting,T (K),x=125 mm,,491.0,21.9
+H2 reacting,T (K),x=125 mm,,673.0,22.8
+H2 reacting,T (K),x=125 mm,,1291.0,25.3
+H2 reacting,T (K),x=125 mm,,1297.0,28.6
+H2 reacting,T (K),x=125 mm,,1885.0,26.7
+H2 reacting,T (K),x=233 mm,,352.0,43.7
+H2 reacting,T (K),x=233 mm,,345.0,15.5
+H2 reacting,T (K),x=233 mm,,551.0,37.1
+H2 reacting,T (K),x=233 mm,,558.0,21.9
+H2 reacting,T (K),x=233 mm,,800.0,35.1
+H2 reacting,T (K),x=233 mm,,806.0,23.8
+H2 reacting,T (K),x=233 mm,,952.0,34.2
+H2 reacting,T (K),x=233 mm,,952.0,24.8
+H2 reacting,T (K),x=233 mm,,1085.0,33.3
+H2 reacting,T (K),x=233 mm,,1085.0,25.8
+H2 reacting,T (K),x=233 mm,,1255.0,31.3
+H2 reacting,T (K),x=233 mm,,1248.0,27.7
+H2 reacting,T (K),x=233 mm,,1394.0,29.7

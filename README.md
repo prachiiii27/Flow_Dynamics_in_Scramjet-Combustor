@@ -7,6 +7,14 @@ Supervisors: Dr. Ambe Verma and Prof. Vinod Narayanan
 
 📄 [Final report (PDF)](report/Scramjet_Research_Report.pdf) · 🖼️ [Poster (PDF)](poster/Scramjet_Poster.pdf)
 
+![Run E static temperature](figures/readme/c_e_T.png)
+
+
+## 🆕 Follow-up work: H₂ vs C₂H₄ combustion regimes (IIT Bombay, Dec 2026)
+
+Poster at the Joint UK–India Conference on Innovations in Combustion and Energy Transition Technologies (IOP London and IIT Bombay, 3–4 Dec 2026). H₂ and C₂H₄ at the same φ ≈ 0.32 with T₀ = 1500 K inflow: H₂ auto-ignites and anchors at the strut, while C₂H₄ blows out with 300 K fuel and holds only with 600 K fuel (η_c = 60 %, 93 % non-premixed). Includes a three-level grid study, shadowgraph validation, flame index and full Fluent exports.
+
+👉 **[iitb_2026_h2_vs_c2h4/](iitb_2026_h2_vs_c2h4/README.md)** · [Poster (PDF)](iitb_2026_h2_vs_c2h4/poster/IITB_Poster_Final.pdf)
 
 ---
 
@@ -92,6 +100,7 @@ dlr-scramjet-cfd/
 │   ├── 7_c2h4_runE/
 │   ├── 8_performance/
 │   └── readme/                        images used in this README
+├── iitb_2026_h2_vs_c2h4/              follow-up: H₂ vs C₂H₄ poster (IIT Bombay, Dec 2026)
 ```
 
 The Fluent case and data files are not included because of their size.
@@ -111,11 +120,13 @@ The Fluent case and data files are not included because of their size.
 
 Positions are in metres in the report's coordinate system (origin on the lower wall, inlet at x = −0.042 m, strut base at x = 0.067 m); pressures are in Pa.
 
+## Poster
+
+<p align="center"><img src="figures/readme/poster_preview.png" width="60%" alt="Poster preview"></p>
 
 ## Future work
 
 - Try ethylene with a **one-step global reaction** to see whether it can ignite without the hydrogen pilot.
-- Grid-independence study (coarse, medium and fine meshes).
 - A cavity flameholder in place of the hydrogen pilot.
 - 3-D or LES simulations.
 
